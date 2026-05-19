@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Dashboard {
+  id          String        @id
+  name        String
+  description String?
+  accent      String
+  provider    String        @default("mock")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  tiles       Tile[]
+  messages    ChatMessage[]
+}
+
+model Tile {
+  id          String           @id
+  dashboardId String
+  type        String
+  title       String
+  description String?
+  config      Json
+  layout      Json
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  dashboard   Dashboard        @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  schedules   TileSchedule[]
+  agentConfig TileAgentConfig?
+}
+
+model TileSchedule {
+  id         String   @id @default(cuid())
+  tileId     String
+  frequency  String
+  time       String?
+  dayOfWeek  Int?
+  enabled    Boolean  @default(false)
+  tile       Tile     @relation(fields: [tileId], references: [id], onDelete: Cascade)
+}
+
+model TileAgentConfig {
+  id        String   @id @default(cuid())
+  tileId    String   @unique
+  enabled   Boolean  @default(false)
+  mode      String   @default("placeholder")
+  settings  Json?
+  tile      Tile     @relation(fields: [tileId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id          String    @id @default(cuid())
+  dashboardId String
+  role        String
+  content     String
+  createdAt   DateTime  @default(now())
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+}

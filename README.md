@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ONEDASHAPP
 
-## Getting Started
+ONEDASHAPP is a production-minded AI Tile Dashboard built with structured tile specs instead of arbitrary AI-generated React code. Users can add premium dashboard tiles from Factory or create and update them through natural-language chat.
 
-First, run the development server:
+## Tech stack
+
+- Next.js 15 App Router
+- TypeScript
+- Tailwind CSS
+- shadcn-style UI primitives
+- Zustand
+- React Grid Layout
+- Prisma + SQLite
+- Zod
+- Framer Motion
+- TanStack Query
+- Lucide icons
+
+## Local setup
 
 ```bash
+npm install
+copy .env.example .env
+npm run prisma:generate
+npm run db:push
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+DATABASE_URL="file:./dev.db"
+OPENAI_API_KEY=""
+GEMINI_API_KEY=""
+```
 
-## Learn More
+## Database setup
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run prisma:generate` generates the Prisma client.
+- `npm run db:push` creates the SQLite schema locally.
+- `npm run db:seed` seeds one personal and one work dashboard.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run commands
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
 
-## Deploy on Vercel
+## Mock mode
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+If `OPENAI_API_KEY` or `GEMINI_API_KEY` is not configured, ONEDASHAPP uses the mock provider so the full dashboard and AI chat flow still work for demos and UI development.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Supported tile types
+
+- Weather
+- Stock
+- Calendar
+- Tasks
+- Clock
+- News
+- Air Quality
+- Commute
+- Habits
+- AI Summary
+
+## How AI chat works
+
+1. The user submits a natural-language prompt.
+2. The selected provider adapter returns a structured tile intent.
+3. Zod validates the intent.
+4. The app creates or updates a registry-backed tile.
+5. All resulting properties remain editable in the settings drawer.
+
+## Future extension ideas
+
+- Real weather, stock, and news adapters
+- Background refresh workers and cron execution
+- Provider-native structured outputs for OpenAI and Gemini
+- External calendar and tasks integrations
+- Multi-user dashboard sharing and permissions
